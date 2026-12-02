@@ -40,15 +40,74 @@ plot(1:5, (1:5)^2, pch = 19)
 
 
 
+## ¿Qué debería tener un reporte?
+
+Nuestro reporte tendrá las siguientes secciones:
+
+Introducción: contexto y pregunta biológica.
+Datos y metodología: archivos, variables y procedimientos utilizados.
+Resultados: una tabla descriptiva y dos visualizaciones.
+Discusión: interpretación y limitaciones.
+Conclusiones: hallazgos principales y posibles preguntas futuras.
+
+```{r}
+#| label: setup
+#| include: true
+#| message: false
+#| warning: false
 
 
+library(readr)
+library(dplyr)
+library(ggplot2)
+library(tidyr)
+library(paletteer)
+library(kableExtra)
+
+metadata_riz <- read_csv("mi_proyecto/datos_rizosfera/metadata_rizosfera.csv")
+totales_muestra <- read_tsv("results/totales_muestra.tsv")
+generos_5 <- read_tsv("results/generos_5.tsv")
+filos_5 <- read_tsv("results/filos_5.tsv")
+```
 
 
+```{r}
+#| label: tbl-muestras-r
+
+resumen_hospederos <- metadata_riz %>%
+  count(host_name, name="numero de muestras") %>%
+  arrange(desc(numero_muestras))
+
+knitr::kable(
+  resumen_hospederos,
+  col.names = c("Planta hospedera", "Número de muestras"),
+  caption = "Número de muestras por planta hospedera"
+)
+```
 
 
+```{r}
+#| label: fig-profundidad
+#| fig-cap: "Total de lecturas por muestra, según planta hospedera"
+#| fig-width: 10
+#| fig-height: 5
 
+profundidad <- totales_muestra %>%
+  left_join(
+    metadata_riz %>% select(sample_id, host_name),
+    by = "sample_id"
+  )
 
-
+ggplot(profundidad, aes(x = host_name, y = total_lecturas)) +
+  geom_boxplot(fill = "#5A9A91", alpha = 0.8) +
+  coord_flip() +
+  labs(
+    x = "Planta hospedera",
+    y = "Total de lecturas",
+    title = "Profundidad de lectura por planta"
+  ) +
+  theme_minimal()
+```
 
 
 
